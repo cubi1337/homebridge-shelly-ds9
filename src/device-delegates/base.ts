@@ -9,6 +9,7 @@ import {
   PowerMeterAbility,
   SwitchAbility,
   LightAbility,
+  VentilationAbility,
 } from '../abilities';
 import { Accessory, AccessoryId } from '../accessory';
 import { DeviceLogger } from '../utils/device-logger';
@@ -253,13 +254,16 @@ export abstract class DeviceDelegate {
     // get the config options for this light
     const lightOpts = this.getComponentOptions<LightOptions>(light) ?? {};
 
+    const type = typeof lightOpts.type === 'string' ? lightOpts.type.toLowerCase() : 'light';
+    const isVentilation = type === 'fan' || type === 'ventilator';
+
     const id = o.single === true ? 'light' : `light-${light.id}`;
-    const nameSuffix = o.single === true ? null : `Light ${light.id + 1}`;
+    const nameSuffix = o.single === true ? null : `${isVentilation ? 'Ventilation' : 'Light'} ${light.id + 1}`;
 
     return this.createAccessory(
       id,
       nameSuffix,
-      new LightAbility(light),
+      isVentilation ? new VentilationAbility(light) : new LightAbility(light),
     ).setActive(lightOpts.exclude !== true && o.active !== false);
   }
 
