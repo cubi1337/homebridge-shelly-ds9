@@ -210,27 +210,29 @@ export class ShellyPlatform implements DynamicPlatformPlugin {
    * This method will also register the accessories with homebridge.
    * @param accessories - The platform accessories to add.
    */
-  addAccessory(...accessories: PlatformAccessory[]) {
-    if (accessories.length === 0) {
-      return;
+addAccessory(...accessories: PlatformAccessory[]) {
+  if (accessories.length === 0) {
+    return;
+  }
+
+  const accs: PlatformAccessory[] = [];
+
+  for (const pa of accessories) {
+    if (this.accessories.has(pa.UUID)) {
+      // already bridged → just update
+      this.api.updatePlatformAccessories([pa]);
+      continue;
     }
 
-    const accs: PlatformAccessory[] = [];
+    this.accessories.set(pa.UUID, pa);
+    accs.push(pa);
+  }
 
-    // add the accessories to our list
-    for (const pa of accessories) {
-      // skip if this accessory has already been added
-      if (this.accessories.has(pa.UUID)) {
-        continue;
-      }
-
-      this.accessories.set(pa.UUID, pa);
-      accs.push(pa);
-    }
-
-    // register the accessories with homebridge
+  // only register when really new
+  if (accs.length > 0) {
     this.api.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accs);
   }
+}
 
   /**
    * Removes one or more platform accessories from this platform.
